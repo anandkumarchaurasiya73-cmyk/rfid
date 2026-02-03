@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFID Assignment | LMS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --success: #10b981;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: var(--dark); padding: 20px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* Scanner Box */
+        .scanner-card {
+            background: white; padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 30px;
+            border: 2px solid var(--border);
+        }
+        .scan-animation {
+            width: 80px; height: 80px; background: #f0f9ff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px; font-size: 30px; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(14, 165, 233, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+
+        .rfid-display { font-family: monospace; font-size: 1.5rem; color: var(--primary); font-weight: 700; margin: 10px 0; }
+
+        /* Item List Table */
+        .list-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h2 { font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: #64748b; font-size: 0.85rem; border-bottom: 2px solid #f1f5f9; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+        .btn-scan {
+            background: var(--primary); color: white; border: none; padding: 8px 16px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-scan:hover { background: #0284c7; }
+
+        .status-badge {
+            padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+            background: #f1f5f9; color: #64748b;
+        }
+        .status-assigned { background: #dcfce7; color: #166534; }
+
+        @media (max-width: 600px) {
+            th:nth-child(2), td:nth-child(2) { display: none; } /* Hide Dept on mobile */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="scanner-card">
+        <div class="scan-animation">📡</div>
+        <h3>RFID Tag Auto-Fetch</h3>
+        <p style="color: #64748b; font-size: 0.9rem;">Bring a new tag near the scanner to assign</p>
+        <div class="rfid-display" id="active-tag">--- --- ---</div>
+    </div>
+
+    <div class="list-card">
+        <h2>📋 Item Assignment List</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Department</th>
+                    <th>Tag ID</th>
+                    <th>Action</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="item-table">
+                <tr>
+                    <td>King Size Bedsheet</td>
+                    <td>ICU</td>
+                    <td class="tag-cell">Not Linked</td>
+                    <td><button class="btn-scan" onclick="assignTag(this)">Scan & Assign</button></td>
+                    <td><span class="status-badge">Pending</span></td>
+                </tr>
+                <tr>
+                    <td>Surgical Gown (L)</td>
+                    <td>Ward</td>
+                    <td class="tag-cell">Not Linked</td>
+                    <td><button class="btn-scan" onclick="assignTag(this)">Scan & Assign</button></td>
+                    <td><span class="status-badge">Pending</span></td>
+                </tr>
+                <tr>
+                    <td>Doctor Uniform</td>
+                    <td>OT</td>
+                    <td class="tag-cell">Not Linked</td>
+                    <td><button class="btn-scan" onclick="assignTag(this)">Scan & Assign</button></td>
+                    <td><span class="status-badge">Pending</span></td>
+                </tr>
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function assignTag(btn) {
+        const row = btn.closest('tr');
+        const tagCell = row.querySelector('.tag-cell');
+        const statusBadge = row.querySelector('.status-badge');
+        const display = document.getElementById('active-tag');
+
+        // Start Scanning Effect
+        display.innerText = "READING...";
+        btn.innerText = "Processing...";
+        btn.style.opacity = "0.5";
+
+        setTimeout(() => {
+            // Simulated RFID ID
+            const randomID = "EPC-" + Math.floor(Math.random() * 900000 + 100000);
+            
+            // Update UI
+            display.innerText = randomID;
+            tagCell.innerText = randomID;
+            tagCell.style.fontFamily = "monospace";
+            tagCell.style.fontWeight = "bold";
+            
+            statusBadge.innerText = "Assigned";
+            statusBadge.classList.add('status-assigned');
+            
+            btn.innerText = "Re-Scan";
+            btn.style.opacity = "1";
+            btn.style.background = "#64748b"; // Mark as done
+
+        }, 1000);
+    }
+
+    // Adding 10 more dummy rows for a full look
+    const table = document.getElementById('item-table');
+    const items = ["Pillow Cover", "Towel", "Blanket", "Curtain"];
+    const depts = ["Ward A", "ICU", "Emergency", "OPD"];
+    
+    for(let i=0; i<10; i++) {
+        let row = `<tr>
+            <td>${items[i%4]}</td>
+            <td>${depts[i%4]}</td>
+            <td class="tag-cell">Not Linked</td>
+            <td><button class="btn-scan" onclick="assignTag(this)">Scan & Assign</button></td>
+            <td><span class="status-badge">Pending</span></td>
+        </tr>`;
+        table.innerHTML += row;
+    }
+</script>
+
+</body>
+</html>

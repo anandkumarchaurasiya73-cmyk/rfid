@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send To Laundry | LMS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --dark: #1e293b;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: var(--dark); padding: 30px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* Header Area */
+        .page-header { 
+            background: white; padding: 25px; border-radius: 15px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 25px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        h2 { font-size: 1.5rem; color: var(--dark); }
+
+        /* Dispatch Button */
+        .send-btn {
+            background: var(--primary); color: white; border: none; padding: 12px 25px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .send-btn:hover { background: #4338ca; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4); }
+        .send-btn:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+
+        /* Table Card */
+        .table-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 18px; background: #f1f5f9; color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 18px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+
+        /* Selection & Badges */
+        .item-checkbox { width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary); }
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #f1f5f9; color: #64748b; }
+        .status-dispatched { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .page-header { flex-direction: column; gap: 15px; text-align: center; }
+            th:nth-child(3), td:nth-child(3) { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h2>🧺 Send to Laundry</h2>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Select items that are ready for cleaning</p>
+        </div>
+        <button class="send-btn" id="mainSendBtn" onclick="dispatchItems()">
+            📤 Send to Laundry
+        </button>
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50px;"><input type="checkbox" id="selectAll" onclick="toggleAll(this)" class="item-checkbox"></th>
+                    <th>Item Details</th>
+                    <th>RFID Tag ID</th>
+                    <th>Dispatch Status</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-list">
+                <tr>
+                    <td><input type="checkbox" class="item-checkbox row-check"></td>
+                    <td><strong>Bedsheet (King Size)</strong><br><small>Dept: ICU</small></td>
+                    <td><code>EPC-992011</code></td>
+                    <td><span class="badge">In Inventory</span></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" class="item-checkbox row-check"></td>
+                    <td><strong>Surgical Gown</strong><br><small>Dept: OT</small></td>
+                    <td><code>EPC-445022</code></td>
+                    <td><span class="badge">In Inventory</span></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" class="item-checkbox row-check"></td>
+                    <td><strong>Patient Uniform</strong><br><small>Dept: Ward A</small></td>
+                    <td><code>EPC-110293</code></td>
+                    <td><span class="badge">In Inventory</span></td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" class="item-checkbox row-check"></td>
+                    <td><strong>Curtain Blue</strong><br><small>Dept: General Ward</small></td>
+                    <td><code>EPC-882731</code></td>
+                    <td><span class="badge">In Inventory</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 1. Select items logic
+    function toggleAll(source) {
+        const checkboxes = document.querySelectorAll('.row-check');
+        checkboxes.forEach(cb => {
+            if(!cb.disabled) cb.checked = source.checked;
+        });
+    }
+
+    // 2. Click "Send to Laundry" & 3. Status = "Dispatched"
+    function dispatchItems() {
+        const selected = document.querySelectorAll('.row-check:checked');
+        
+        if (selected.length === 0) {
+            alert("Bhai, pehle items select toh kar lo!");
+            return;
+        }
+
+        if (confirm(`Kya aap ${selected.length} items laundry bhejna chahte hain?`)) {
+            selected.forEach(cb => {
+                const row = cb.closest('tr');
+                const statusCell = row.querySelector('.badge');
+                
+                // Change Status to Dispatched
+                statusCell.innerText = "Dispatched";
+                statusCell.className = "badge status-dispatched";
+                
+                // Disable checkbox after dispatch
+                cb.checked = false;
+                cb.disabled = true;
+            });
+
+            alert("Success! Items successfully dispatched to Laundry.");
+        }
+    }
+
+    // Add 10 more dummy rows for a rich look
+    const tbody = document.getElementById('inventory-list');
+    const items = ["Bedsheet", "Pillow Cover", "Towel", "Uniform"];
+    const depts = ["ICU", "Ward B", "OPD", "Emergency"];
+
+    for(let i=0; i<10; i++) {
+        tbody.innerHTML += `
+            <tr>
+                <td><input type="checkbox" class="item-checkbox row-check"></td>
+                <td><strong>${items[i%4]}</strong><br><small>Dept: ${depts[i%4]}</small></td>
+                <td><code>EPC-7700${10+i}</code></td>
+                <td><span class="badge">In Inventory</span></td>
+            </tr>
+        `;
+    }
+</script>
+
+</body>
+</html>

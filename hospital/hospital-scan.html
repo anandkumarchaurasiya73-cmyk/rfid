@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Scan | RFID System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --success: #22c55e;
+            --dark: #0f172a;
+            --bg: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+        .scan-container {
+            background: white; width: 100%; max-width: 500px; padding: 40px;
+            border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            text-align: center; border: 1px solid #e2e8f0;
+        }
+
+        h2 { color: var(--dark); margin-bottom: 10px; font-size: 1.6rem; }
+        p { color: #64748b; margin-bottom: 30px; font-size: 0.95rem; }
+
+        /* RFID Radar Animation */
+        .radar-box {
+            position: relative; width: 200px; height: 200px; margin: 0 auto 30px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .circle {
+            position: absolute; border: 2px solid var(--primary); border-radius: 50%;
+            opacity: 0; animation: pulse 2s infinite;
+        }
+        .circle:nth-child(2) { animation-delay: 0.5s; }
+        .circle:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes pulse {
+            0% { width: 40px; height: 40px; opacity: 1; }
+            100% { width: 200px; height: 200px; opacity: 0; }
+        }
+
+        .scanner-icon {
+            width: 80px; height: 80px; background: var(--primary);
+            color: white; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; font-size: 35px;
+            z-index: 10; position: relative; box-shadow: 0 10px 15px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Scan Success Box */
+        .success-card {
+            display: none; background: #f0fdf4; border: 2px solid #bbf7d0;
+            padding: 20px; border-radius: 16px; margin-top: 20px;
+            animation: slideUp 0.4s ease-out;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tag-id { font-family: monospace; font-size: 1.2rem; font-weight: 700; color: #166534; margin: 10px 0; }
+        
+        .scan-btn {
+            background: var(--dark); color: white; border: none; padding: 15px 30px;
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            width: 100%; font-size: 1rem; margin-top: 10px;
+        }
+        .scan-btn:hover { background: var(--primary); }
+
+        .status-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; display: inline-block; margin-right: 5px; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+<div class="scan-container">
+    <h2>Hospital RFID Scan</h2>
+    <p><span class="status-dot"></span> System Ready: Waiting for Tag...</p>
+
+    <div class="radar-box" id="radar">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="scanner-icon">📡</div>
+    </div>
+
+    <div id="success-box" class="success-card">
+        <div style="font-size: 30px; margin-bottom: 5px;">✅</div>
+        <h3 style="color: #166534;">Scan Success!</h3>
+        <p style="margin-bottom: 5px; color: #166534;">RFID Tag Detected Successfully</p>
+        <div class="tag-id" id="rfid-value">EPC-8829-X102</div>
+        <small style="color: #15803d;">Item: ICU Bedsheet | Lot #402</small>
+    </div>
+
+    <button class="scan-btn" id="start-btn" onclick="simulateAutoDetect()">Activate Auto-Scan</button>
+</div>
+
+<script>
+    // Auto Detect Tag Logic
+    function simulateAutoDetect() {
+        const btn = document.getElementById('start-btn');
+        const radar = document.getElementById('radar');
+        const successBox = document.getElementById('success-box');
+        const rfidValue = document.getElementById('rfid-value');
+
+        // UI Reset
+        btn.innerText = "Searching for Tags...";
+        btn.disabled = true;
+        btn.style.opacity = "0.6";
+        successBox.style.display = "none";
+        radar.style.display = "flex";
+
+        // Simulate Auto Detection after 2 seconds
+        setTimeout(() => {
+            const randomTag = "EPC-" + Math.floor(1000 + Math.random() * 9000) + "-HT" + Math.floor(10 + Math.random() * 90);
+            
+            // Show Scan Success
+            rfidValue.innerText = randomTag;
+            radar.style.display = "none";
+            successBox.style.display = "block";
+            
+            btn.innerText = "Scan Next Item";
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            
+            // Auto hide success and return to scan after 4 seconds (loop)
+            console.log("Tag " + randomTag + " auto detected and logged.");
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>

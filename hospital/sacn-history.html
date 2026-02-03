@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan History | RFID Records</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --bg: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: var(--dark); padding: 30px; }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        /* Header & Filters */
+        .header-flex { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+        }
+        .search-box {
+            padding: 10px 15px; border: 2px solid #e2e8f0; border-radius: 10px;
+            width: 300px; outline: none; transition: 0.3s;
+        }
+        .search-box:focus { border-color: var(--primary); }
+
+        /* Table Card */
+        .history-card { 
+            background: white; border-radius: 20px; overflow: hidden; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); 
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th { 
+            text-align: left; padding: 18px; background: #f1f5f9; 
+            color: #64748b; font-size: 0.85rem; text-transform: uppercase; 
+        }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+        /* Status Badges */
+        .badge { 
+            padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; 
+        }
+        .status-clean { background: #dcfce7; color: #166534; }
+        .status-dirty { background: #fee2e2; color: #991b1b; }
+        .status-process { background: #fef3c7; color: #92400e; }
+
+        /* Location Styling */
+        .loc-tag { 
+            display: flex; align-items: center; gap: 5px; color: #475569; font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .search-box { width: 100%; }
+            th:nth-child(4), td:nth-child(4) { display: none; } /* Hide Location on small mobile if needed */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-flex">
+        <div>
+            <h2 style="font-size: 1.6rem;">📜 Scan History</h2>
+            <p style="color: #64748b; font-size: 0.9rem;">Review all RFID activity logs</p>
+        </div>
+        <input type="text" class="search-box" placeholder="Search Tag ID or Location...">
+    </div>
+
+    <div class="history-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & Time</th> <th>Tag ID</th> <th>Status</th> <th>Location</th> </tr>
+            </thead>
+            <tbody id="history-rows">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Dummy Data for Scan History
+    const scanData = [
+        { date: "2026-02-02 | 10:45 AM", tag: "EPC-992011", status: "Clean", loc: "Main Hospital" },
+        { date: "2026-02-02 | 09:15 AM", tag: "EPC-445022", status: "Dirty", loc: "Laundry Unit" },
+        { date: "2026-02-01 | 04:30 PM", tag: "EPC-110293", status: "Processing", loc: "Dispatch Dock" },
+        { date: "2026-02-01 | 02:20 PM", tag: "EPC-882731", status: "Clean", loc: "ICU Ward" },
+        { date: "2026-01-31 | 11:00 AM", tag: "EPC-776152", status: "Dirty", loc: "Emergency" }
+    ];
+
+    const tbody = document.getElementById('history-rows');
+
+    function renderHistory() {
+        scanData.forEach(item => {
+            const statusClass = item.status === "Clean" ? "status-clean" : 
+                               item.status === "Dirty" ? "status-dirty" : "status-process";
+            
+            tbody.innerHTML += `
+                <tr>
+                    <td style="color: #64748b;">${item.date}</td>
+                    <td style="font-family: monospace; font-weight: 700;">${item.tag}</td>
+                    <td><span class="badge ${statusClass}">${item.status}</span></td>
+                    <td class="loc-tag">📍 ${item.loc}</td>
+                </tr>
+            `;
+        });
+    }
+
+    // Creating more dummy records to fill the page
+    for(let i=0; i<15; i++) {
+        scanData.push({
+            date: `2026-01-${30-i} | 08:30 AM`,
+            tag: `EPC-${Math.floor(100000 + Math.random() * 900000)}`,
+            status: i % 2 === 0 ? "Clean" : "Dirty",
+            loc: i % 3 === 0 ? "Main Laundry" : "General Ward"
+        });
+    }
+
+    renderHistory();
+</script>
+
+</body>
+</html>
